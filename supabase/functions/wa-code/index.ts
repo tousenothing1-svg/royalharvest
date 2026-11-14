@@ -7,10 +7,11 @@
 //   POST {action:"admin_status"}               -> settings, how sending is going, and what Meta says
 //   POST {action:"admin_setup"}                -> make the code template (English, Kannada) and the number's profile
 //   POST {action:"admin_test", phone, lang}    -> send a test code (works while codes are off; can't be used to sign in)
+//   POST {action:"admin_register", pin}        -> finish setting the number up for sending (the owner's 6-digit PIN; not stored)
 //
 // The Meta token lives only in the WHATSAPP_TOKEN secret (Supabase → Edge Functions → Secrets). Codes, limits and the
 // on/off switch live in the database (supabase/19_whatsapp_codes.sql).
-import { clientIp, makeGraph, metaStatus, sendCode, sendTest, setUp } from "./wa.js";
+import { clientIp, makeGraph, metaStatus, registerNumber, sendCode, sendTest, setUp } from "./wa.js";
 
 const SB_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -58,6 +59,7 @@ Deno.serve(async (req: Request) => {
       return reply(200, { ...cfg, token_saved: !!TOKEN, ...(TOKEN ? await metaStatus(deps, cfg) : { templates: [], number: null }) });
     }
     if (a.action === "admin_setup") return reply(200, await setUp(deps, cfg));
+    if (a.action === "admin_register") return reply(200, await registerNumber(deps, cfg, a.pin));
     if (a.action === "admin_test") {
       return reply(200, await sendTest(deps, { phone: a.phone, lang: a.lang, adminId: me.id || me.subject_id || "" }));
     }

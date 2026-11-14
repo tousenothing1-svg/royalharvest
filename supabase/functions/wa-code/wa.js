@@ -143,6 +143,15 @@ export async function setUp({ graph }, cfg) {
   return { ok: templates.some(t => t.ok), templates, profile: { ok: p.ok, error: p.error } };
 }
 
+// Finish setting the number up for sending (Meta error 133010 "Account not registered" until this is done).
+// The 6-digit PIN is the number's two-step verification PIN: chosen by the owner, sent to Meta, never stored here.
+export async function registerNumber({ graph }, cfg, pin) {
+  if (!cfg.phone_number_id) return { ok: false, error: "not_set_up" };
+  if (!/^\d{6}$/.test(String(pin ?? ""))) return { ok: false, error: "bad_pin" };
+  const r = await graph("POST", `${cfg.phone_number_id}/register`, { messaging_product: "whatsapp", pin: String(pin) });
+  return r.ok ? { ok: true } : { ok: false, error: "register_failed", detail: r.error };
+}
+
 // What Meta says about the template and the sending number, for the admin panel
 export async function metaStatus({ graph }, cfg) {
   const out = { templates: [], number: null, meta_error: "" };
@@ -155,11 +164,12 @@ export async function metaStatus({ graph }, cfg) {
     } else out.meta_error = t.error;
   }
   if (cfg.phone_number_id) {
-    const n = await graph("GET", `${cfg.phone_number_id}?fields=display_phone_number,verified_name,quality_rating,name_status,code_verification_status`);
+    const n = await graph("GET", `${cfg.phone_number_id}?fields=display_phone_number,verified_name,quality_rating,name_status,code_verification_status,status,platform_type`);
     if (n.ok) {
       const j = n.json || {};
       out.number = { display: j.display_phone_number || "", name: j.verified_name || "", quality: j.quality_rating || "",
-                     name_status: j.name_status || "", verification: j.code_verification_status || "" };
+                     name_status: j.name_status || "", verification: j.code_verification_status || "",
+                     status: j.status || "", platform: j.platform_type || "" };
     } else if (!out.meta_error) out.meta_error = n.error;
   }
   return out;

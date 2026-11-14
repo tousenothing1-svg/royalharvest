@@ -605,6 +605,12 @@ tr.row-link:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
             <input type="text" id="waWabaId" inputmode="numeric" autocomplete="off" placeholder="e.g. 102290129340398">
             <div class="wa-line" id="waToken"></div>
             <button class="btn btn-green" style="margin-top:12px" onclick="saveWaIds()">Save</button>
+            <div class="wa-h" style="margin-top:18px;font-size:14px">Finish number set-up</div>
+            <div class="hint">Only if a test code says "Account not registered". Choose a 6-digit PIN and keep it somewhere safe: Meta uses it as this number's two-step verification PIN, and we don't store it.</div>
+            <label for="waPin">6-digit PIN</label>
+            <input type="password" id="waPin" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="6 digits">
+            <button class="btn btn-green" style="margin-top:12px" id="waRegBtn" onclick="registerWa()">Finish number set-up</button>
+            <div class="wa-line" id="waRegResult"></div>
           </div>
           <div class="card">
             <div class="wa-h">2. Code message</div>
@@ -2322,7 +2328,7 @@ function renderWhatsApp(r){
     : working ? `<span class="wa-pill wa-on">On</span>Customers confirm their number with a WhatsApp code before ordering.`
     : `<span class="wa-pill wa-paused">Paused</span>Sending failed 3 times in a row, so customers sign in without a code for now. Codes come back by themselves 15 minutes after the last failure. Fix the problem below, then send a test code.`;
   const stats = `Last 24 hours: ${Number(r.sent_24h) || 0} code${Number(r.sent_24h) === 1 ? "" : "s"} sent · ${Number(r.signed_in_24h) || 0} sign-in${Number(r.signed_in_24h) === 1 ? "" : "s"} · ${Number(r.failed_24h) || 0} failed`;
-  const num = r.number ? `Sending number: <b>${esc(r.number.display || "—")}</b>${r.number.name ? ` (${esc(r.number.name)})` : ""}${r.number.quality ? ` · quality ${esc(r.number.quality)}` : ""}` : "";
+  const num = r.number ? `Sending number: <b>${esc(r.number.display || "—")}</b>${r.number.name ? ` (${esc(r.number.name)})` : ""}${r.number.quality ? ` · quality ${esc(r.number.quality)}` : ""}${r.number.status ? ` · ${esc(String(r.number.status).toLowerCase())}` : ""}` : "";
   const err = r.last_error ? `<div class="wa-err">Last problem${r.last_error_at ? ` (${esc(timeLabel(r.last_error_at))})` : ""}: ${esc(r.last_error)}</div>` : "";
   const metaErr = r.meta_error ? `<div class="wa-err">Meta says: ${esc(r.meta_error)}</div>` : "";
   document.getElementById("waState").innerHTML = `<div>${state}</div><div class="hint" style="font-size:12px;margin-top:6px">${stats}${r.last_ok_at ? ` · last code sent ${esc(timeLabel(r.last_ok_at))}` : ""}</div>${num ? `<div class="wa-line">${num}</div>` : ""}${err}${metaErr}`;
@@ -2379,6 +2385,19 @@ async function setUpWa(){
     }
   } catch (e) { if (e.message !== "login") toast("Couldn't reach Meta. Check your internet.", "#E53935"); }
   loadWhatsApp();
+}
+const WA_REG_ERR = { bad_pin: "The PIN must be exactly 6 digits.", not_set_up: "Save the Meta details first." };
+async function registerWa(){
+  const btn = document.getElementById("waRegBtn"), out = document.getElementById("waRegResult");
+  const pin = document.getElementById("waPin").value.replace(/\D/g, "");
+  if (pin.length !== 6) { toast("The PIN must be exactly 6 digits.", "#E53935"); return; }
+  btn.disabled = true; out.innerHTML = '<span class="spinner"></span>Working...';
+  try {
+    const r = await waFn("admin_register", { pin });
+    if (r && r.ok) { out.innerHTML = `<span class="wa-ok">✓ Number set up.</span> Now send a test code.`; document.getElementById("waPin").value = ""; }
+    else out.innerHTML = `<div class="wa-err">${esc(WA_REG_ERR[r && r.error] || "It didn't go through.")}${r && r.detail ? `<br>Meta says: ${esc(r.detail)}` : ""}</div>`;
+  } catch (e) { out.innerHTML = e.message === "login" ? "" : `<div class="wa-err">Couldn't reach Meta. Check your internet.</div>`; }
+  finally { btn.disabled = false; loadWhatsApp(); }
 }
 const WA_TEST_ERR = { wait: "A code went to this number less than 30 seconds ago. Wait a moment.", slow_down: "Too many codes for this number. Try again in an hour.",
   bad_phone: "Enter a 10-digit mobile number.", not_set_up: "Save the Meta details first." };
