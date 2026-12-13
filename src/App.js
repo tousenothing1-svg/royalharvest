@@ -2634,7 +2634,7 @@ useEffect(() => {
                           <div class="header">
                             <div class="logo">Royal Harvest</div>
                             <div class="subtitle">Fresh Groceries · Gadag-Betageri, Karnataka 582101</div>
-                            <div class="subtitle">FSSAI: (Registration Pending) · Ph: +91 90350 68924</div>
+                            <div class="subtitle">FSSAI Lic. No. 21226081000821 · Ph: +91 90350 68924</div>
                           </div>
                           <div style="text-align:center;font-size:14px;font-weight:bold;margin-bottom:12px;letter-spacing:1px">TAX INVOICE / BILL OF SUPPLY</div>
                           <div class="meta">
@@ -2872,7 +2872,7 @@ useEffect(() => {
 
           {/* GENERAL INFO */}
           {profileSection==="info" && <div className="space-y-3">
-            {[{title:"About Royal Harvest",body:"Royal Harvest delivers fresh fruits, vegetables and daily essentials to your doorstep in 20–30 min."},{title:"Service Areas",body:"Gadag · Betageri · Hulkoti"},{title:"Delivery Hours",body:"7:00 AM – 9:00 PM, all days including Sundays"},{title:"Contact",body:"Royal Harvest\n📍 Plot No 76, Naregal House, 2nd Cross, Gangi Madi Road, Taj Nagar, Gadag, Karnataka 582101\n📞 +91 90350 68924"}].map((s,i)=>(
+            {[{title:"About Royal Harvest",body:"Royal Harvest delivers fresh fruits, vegetables and daily essentials to your doorstep in 20–30 min."},{title:"Service Areas",body:"Gadag · Betageri · Hulkoti"},{title:"Delivery Hours",body:"7:00 AM – 9:00 PM, all days including Sundays"},{title:"Contact",body:"Royal Harvest\n📍 Plot No 76, Naregal House, 2nd Cross, Gangi Madi Road, Taj Nagar, Gadag, Karnataka 582101\n📞 +91 90350 68924\nFSSAI Lic. No. 21226081000821"}].map((s,i)=>(
               <div key={i} className="rounded-2xl p-4" style={{backgroundColor:panel,border:`1px solid ${line}`}}>
                 <div className="font-semibold text-sm mb-1">{s.title}</div>
                 <div className="text-xs whitespace-pre-line" style={{color:soil}}>{s.body}</div>
